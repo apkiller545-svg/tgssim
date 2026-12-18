@@ -1386,4 +1386,163 @@ header{position:sticky}
 
 
 
+
+<style>
+#firebaseGate{position:fixed;inset:0;z-index:100000;background:radial-gradient(ellipse at 20% 0%,#594512 0,transparent 45%),#090909;display:grid;place-items:center;padding:18px}
+#firebaseGate .gate-card{width:min(430px,100%);padding:24px;border:1px solid #846824;border-radius:20px;background:linear-gradient(145deg,#211e16,#100e09);box-shadow:0 20px 70px #000b}
+#firebaseGate h2{color:#ffdc72;margin:0 0 8px}#firebaseGate p{color:#c7b994}
+#firebaseGate input{width:100%;margin:7px 0;padding:13px}#firebaseGate button{width:100%;margin-top:9px;padding:12px}
+#firebaseGate .gate-switch{background:transparent;border:0;color:#ffdc72;text-decoration:underline}
+#firebaseGate .gate-error{color:#ff9baa;min-height:22px;font-size:13px}
+#firebaseGate .gate-note{font-size:12px;color:#b5a98b}
+#firebaseAccount{display:flex;align-items:center;gap:8px;font-size:12px;color:#ffdc72}
+</style>
+<div id="firebaseGate">
+ <div class="gate-card">
+  <h2>TON GIFTS · Аккаунт</h2>
+  <p id="gateDescription">Войди или создай аккаунт, чтобы сохранять прогресс онлайн.</p>
+  <form id="firebaseAuthForm">
+   <label>Email</label><input id="firebaseEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+   <label>Твой цифровой код (6 цифр или больше)</label><input id="firebaseCode" type="password" inputmode="numeric" pattern="[0-9]{6,}" minlength="6" maxlength="32" autocomplete="current-password" required placeholder="••••••">
+   <div class="gate-error" id="firebaseAuthError" role="alert"></div>
+   <button class="primary" id="firebaseSubmit" type="submit">Войти</button>
+  </form>
+  <button class="gate-switch" id="firebaseToggle" type="button">Нет аккаунта? Зарегистрироваться</button>
+  <p class="gate-note">Код — отдельный пароль только для этого сайта, не пароль от почты. Не используй пароль от своей почты.</p>
+ </div>
+</div>
+
+<script>window.__TON_GIFTS_STARTER = (typeof s !== "undefined" ? JSON.parse(JSON.stringify(s)) : null);</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+// Firebase web app configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyDUfJ0wGgnloPyV5d5UPKkv6Ym6OLk_o6w",
+  authDomain: "ton-gifts-simulator.firebaseapp.com",
+  projectId: "ton-gifts-simulator",
+  storageBucket: "ton-gifts-simulator.firebasestorage.app",
+  messagingSenderId: "890178273413",
+  appId: "1:890178273413:web:78ea7b163d35d74b49a9ec",
+  measurementId: "G-ELRP3HGVF2"
+};
+const gate = document.getElementById("firebaseGate");
+const form = document.getElementById("firebaseAuthForm");
+const errorBox = document.getElementById("firebaseAuthError");
+const submit = document.getElementById("firebaseSubmit");
+const toggle = document.getElementById("firebaseToggle");
+let isRegister = false, cloudReady = false, cloudTimer = null, currentUser = null;
+const configReady = Object.values(firebaseConfig).every(v => v && !String(v).startsWith("PASTE_"));
+if (!configReady) {
+  errorBox.textContent = "Сначала вставь Firebase config в код сайта. После этого включи Email/Password и Firestore.";
+  submit.disabled = true; toggle.disabled = true;
+} else {
+  try {
+    const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+    toggle.addEventListener("click", () => {
+      isRegister = !isRegister;
+      submit.textContent = isRegister ? "Создать аккаунт" : "Войти";
+      toggle.textContent = isRegister ? "Уже есть аккаунт? Войти" : "Нет аккаунта? Зарегистрироваться";
+      document.getElementById("gateDescription").textContent = isRegister ? "Придумай отдельный цифровой код для своего аккаунта." : "Войди, чтобы открыть свой сохранённый прогресс.";
+      errorBox.textContent = "";
+    });
+    form.addEventListener("submit", async e => {
+      e.preventDefault(); errorBox.textContent = "";
+      const email = document.getElementById("firebaseEmail").value.trim();
+      const code = document.getElementById("firebaseCode").value;
+      if (!/^\d{6,32}$/.test(code)) { errorBox.textContent = "Код должен содержать минимум 6 цифр."; return; }
+      submit.disabled = true; submit.textContent = "Подождите…";
+      try {
+        if (isRegister) await createUserWithEmailAndPassword(auth, email, code);
+        else await signInWithEmailAndPassword(auth, email, code);
+      } catch (err) {
+        const messages = {
+          "auth/email-already-in-use":"Этот email уже зарегистрирован. Войди в аккаунт.",
+          "auth/invalid-email":"Проверь email.",
+          "auth/weak-password":"Код слишком простой или короткий.",
+          "auth/invalid-credential":"Неверный email или код.",
+          "auth/user-not-found":"Аккаунт не найден. Зарегистрируйся.",
+          "auth/wrong-password":"Неверный код.",
+          "auth/too-many-requests":"Слишком много попыток. Попробуй позже."
+        };
+        errorBox.textContent = messages[err.code] || ("Ошибка Firebase: " + err.message);
+      } finally { submit.disabled = false; submit.textContent = isRegister ? "Создать аккаунт" : "Войти"; }
+    });
+    function showAccount(user) {
+      let box = document.getElementById("firebaseAccount");
+      if (!box) {
+        box = document.createElement("div"); box.id = "firebaseAccount";
+        document.querySelector("header").appendChild(box);
+      }
+      box.innerHTML = `<span>${user.email}</span><button type="button" id="firebaseLogout">Выйти</button>`;
+      box.querySelector("#firebaseLogout").addEventListener("click", async () => {
+        await flushCloudSave(); await signOut(auth);
+      });
+    }
+    async function flushCloudSave() {
+      if (!currentUser || !cloudReady || typeof s === "undefined") return;
+      try {
+        await setDoc(doc(db,"users",currentUser.uid), { gameState:s, email:currentUser.email, updatedAt:serverTimestamp() }, {merge:true});
+      } catch(err) { console.error("Cloud save failed",err); if(typeof toast==="function")toast("Не удалось сохранить в облако: "+err.message); }
+    }
+    window.addEventListener("beforeunload", () => { if(currentUser && cloudReady) flushCloudSave(); });
+    // Existing game save() remains local as a fallback and additionally queues a cloud save.
+    const originalSave = window.save;
+    // The game declares save() as a top-level function, so wrap it through a global bridge below.
+    window.__queueFirebaseSave = () => {
+      if (!currentUser || !cloudReady) return;
+      clearTimeout(cloudTimer); cloudTimer = setTimeout(flushCloudSave, 700);
+    };
+    onAuthStateChanged(auth, async user => {
+      currentUser = user; cloudReady = false;
+      if (!user) {
+        gate.style.display = "grid";
+        document.getElementById("firebaseCode").value = "";
+        return;
+      }
+      gate.style.display = "none"; showAccount(user);
+      try {
+        const snap = await getDoc(doc(db,"users",user.uid));
+        if (snap.exists() && snap.data().gameState) {
+          s = snap.data().gameState;
+          s.market??=[];s.owned??=[];s.auctions??=[];s.offers??=[];s.ownListings??=[];s.cart??=[];s.logs??=[];s.bots??=[];
+          s.auctions.forEach(a=>{a.escrow??={};a.step??=Math.max(.1,(+a.current||0)*.05)});
+        } else {
+          // New account gets a fresh independent game profile.
+          s = JSON.parse(JSON.stringify(window.__TON_GIFTS_STARTER || BASE));
+          // Keep the catalogue market, but never copy another browser user's personal data.
+          s.balance = BASE.balance; s.profile = JSON.parse(JSON.stringify(BASE.profile));
+          s.owned=[]; s.auctions=[]; s.offers=[]; s.ownListings=[]; s.cart=[]; s.logs=[];
+          s.deals=0; s.rating=100; s.sessionVolume=0;
+          s.bots=JSON.parse(JSON.stringify(BASE.bots));
+        }
+        cloudReady = true;
+        if (typeof render === "function") render();
+        if (typeof topbar === "function") topbar();
+        await flushCloudSave();
+      } catch(err) {
+        console.error(err);
+        gate.style.display = "grid";
+        errorBox.textContent = "Не удалось загрузить облачное сохранение: " + err.message;
+      }
+    });
+  } catch(err) {
+    errorBox.textContent = "Не удалось запустить Firebase: " + err.message;
+    submit.disabled = true;
+  }
+}
+</script>
+<script>
+// Bridge from the simulator's existing save() function to Firebase cloud storage.
+(function(){
+ const oldSave = window.save;
+ // save() is a global function declaration in this classic script.
+ if (typeof oldSave === "function") {
+   window.save = function(){ oldSave(); if(window.__queueFirebaseSave) window.__queueFirebaseSave(); };
+ }
+})();
+</script>
+
 </body></html>
