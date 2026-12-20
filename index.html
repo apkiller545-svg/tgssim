@@ -297,9 +297,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .nft-card.market-style .nft-face:after,
 .nft-card.market-style .nft-clover { display:none!important; }
 </style>
+
+<style id="update-countdown-style">
+.update-countdown{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:0 0 auto;padding:5px 9px;border:1px solid #806628;border-radius:11px;background:linear-gradient(135deg,#241c0b,#17130a);color:#ffe39a;white-space:nowrap;line-height:1.15;font-variant-numeric:tabular-nums}
+.update-countdown-label{font-size:10px;color:#c9b77f;font-weight:700}
+.update-countdown b{font-size:15px;letter-spacing:.4px;color:#ffdf78}
+@media(max-width:620px){.update-countdown{padding:4px 7px}.update-countdown-label{font-size:9px}.update-countdown b{font-size:13px}}
+</style>
 </head>
 <body>
-<header><div class="logo">TON <span>GIFTS</span> <small class="badge">SIMULATOR V11.2.1.1</small></div><div class="header-notice">Это всего лишь симулятор и никак не связан с Telegram.</div><button id="settingsButton" class="settings-button" type="button" aria-label="Настройки" title="Настройки" onclick="openSettings()">⚙</button><div class="wallet">Баланс: <b id="balance">0 TON</b> <button id="addFunds" class="gold">＋ TON</button></div></header>
+<header><div class="logo">TON <span>GIFTS</span> <small class="badge">SIMULATOR V11.2.1.1</small></div><div class="header-notice">Это всего лишь симулятор и никак не связан с Telegram.</div><div id="updateCountdown" class="update-countdown" role="timer" aria-live="off" title="До обновления 21 декабря 2026 года, 20:00"><span class="update-countdown-label">Обновление через</span><b id="updateCountdownValue">--:--:--</b></div><button id="settingsButton" class="settings-button" type="button" aria-label="Настройки" title="Настройки" onclick="openSettings()">⚙</button><div class="wallet">Баланс: <b id="balance">0 TON</b> <button id="addFunds" class="gold">＋ TON</button></div></header>
 <main>
 <section class="hero"><div><span class="badge">NFT MARKET · TON ONLY</span><h1>Твой NFT-маркет в золотом стиле</h1><p>Открывай коллекции, собирай редкие подарки и управляй своими сделками.</p></div><div><b id="ownedCount">0 NFT</b><div class="hint">в твоём инвентаре</div><div class="hint" id="dropCountdown">Следующий дроп: 01:00</div></div></section>
 <div class="tabs"><button class="tab active" data-tab="market">🛒 Маркет</button><button class="tab" data-tab="inventory">🎁 Инвентарь <span id="offerBadge"></span></button><button class="tab" data-tab="auctions">🔨 Аукционы</button><button class="tab" data-tab="profile">👤 Профиль</button><button class="tab" data-tab="activity">📜 История</button><button class="tab" data-tab="minigames">🎮 Мини-игры</button><button class="tab" data-tab="admin" onclick="openAdminGate()">🛠 Админ</button></div>
@@ -1545,4 +1552,33 @@ if (!configReady) {
 })();
 </script>
 
+
+<script id="update-countdown-script">
+(function(){
+  const output = document.getElementById('updateCountdownValue');
+  if (!output) return;
+  // Browser-local time: 20:00 on 21 December 2026.
+  const target = new Date(2026, 11, 21, 20, 0, 0, 0);
+  function updateCountdown(){
+    const remaining = target.getTime() - Date.now();
+    if (remaining <= 0) {
+      output.textContent = '00:00:00';
+      const label = document.querySelector('#updateCountdown .update-countdown-label');
+      if (label) label.textContent = 'Время обновления';
+      return;
+    }
+    const totalSeconds = Math.floor(remaining / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    output.textContent = (days ? days + 'д ' : '') +
+      String(hours).padStart(2, '0') + ':' +
+      String(minutes).padStart(2, '0') + ':' +
+      String(seconds).padStart(2, '0');
+  }
+  updateCountdown();
+  window.setInterval(updateCountdown, 1000);
+})();
+</script>
 </body></html>
