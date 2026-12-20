@@ -1850,15 +1850,22 @@ const errorBox = document.getElementById("firebaseAuthError");
 const submit = document.getElementById("firebaseSubmit");
 const toggle = document.getElementById("firebaseToggle");
 const ownerModeButton = document.getElementById("firebaseOwnerMode");
+let isRegister = false, ownerMode = false, cloudReady = false, cloudTimer = null, currentUser = null;
+const OWNER_EMAIL = "d6908165@gmail.com";
 function updateAuthModeUI(){
   ownerModeButton.textContent = ownerMode ? "← Обычный вход" : "Войти как владелец";
   document.getElementById("gateDescription").textContent = ownerMode
     ? "Режим владельца: используй тот же email и пароль, что и при обычной регистрации."
     : (isRegister ? "Придумай отдельный цифровой код для своего аккаунта." : "Войди, чтобы открыть свой сохранённый прогресс.");
 }
-ownerModeButton.addEventListener("click",()=>{ownerMode=!ownerMode;errorBox.textContent="";updateAuthModeUI();});
-let isRegister = false, ownerMode = false, cloudReady = false, cloudTimer = null, currentUser = null;
-const OWNER_EMAIL = "d6908165@gmail.com";
+ownerModeButton.addEventListener("click",()=>{
+  ownerMode=!ownerMode;
+  isRegister=false;
+  submit.textContent="Войти";
+  toggle.textContent="Нет аккаунта? Зарегистрироваться";
+  errorBox.textContent="";
+  updateAuthModeUI();
+});
 const configReady = Object.values(firebaseConfig).every(v => v && !String(v).startsWith("PASTE_"));
 if (!configReady) {
   errorBox.textContent = "Сначала вставь Firebase config в код сайта. После этого включи Email/Password и Firestore.";
@@ -1888,7 +1895,8 @@ if (!configReady) {
           "auth/email-already-in-use":"Этот email уже зарегистрирован. Войди в аккаунт.",
           "auth/invalid-email":"Проверь email.",
           "auth/weak-password":"Код слишком простой или короткий.",
-          "auth/invalid-credential":"Неверный email или код.",
+          "auth/invalid-credential":"Неверный email или код. Проверь, что аккаунт зарегистрирован именно с этим email и цифровым кодом.",
+          "auth/credential-already-in-use":"Эти данные уже используются другим аккаунтом.",
           "auth/user-not-found":"Аккаунт не найден. Зарегистрируйся.",
           "auth/wrong-password":"Неверный код.",
           "auth/too-many-requests":"Слишком много попыток. Попробуй позже."
@@ -1947,16 +1955,31 @@ if (!configReady) {
     async function ensureAccountNumber(user) {
       const userRef = doc(db,"users",user.uid);
       const counterRef = doc(db,"metadata","accountCounter");
-      return await runTransaction(db, async tx => {
-        const userSnap = await tx.get(userRef);
-        const savedNumber = userSnap.exists() ? userSnap.data().accountNumber : null;
-        if (Number.isInteger(savedNumber) && savedNumber > 0) return savedNumber;
-        const counterSnap = await tx.get(counterRef);
-        const nextNumber = (counterSnap.exists() ? Number(counterSnap.data().lastNumber)||0 : 0) + 1;
-        tx.set(counterRef,{lastNumber:nextNumber},{merge:true});
-        tx.set(userRef,{accountNumber:nextNumber},{merge:true});
-        return nextNumber;
-      });
+      try {
+        return await runTransaction(db, async tx => {
+          const userSnap = await tx.get(userRef);
+          const savedNumber = userSnap.exists() ? userSnap.data().accountNumber : null;
+          if (Number.isInteger(savedNumber) && savedNumber > 0) return savedNumber;
+          const counterSnap = await tx.get(counterRef);
+          const nextNumber = (counterSnap.exists() ? Number(counterSnap.data().lastNumber)||0 : 0) + 1;
+          tx.set(counterRef,{lastNumber:nextNumber},{merge:true});
+          tx.set(userRef,{accountNumber:nextNumber},{merge:true});
+          return nextNumber;
+        });
+      } catch (err) {
+        // Existing Firestore rules often allow users/{uid} but deny metadata/accountCounter.
+        // In that case do not block sign-in: use a stable per-UID fallback identifier.
+        console.warn("Sequential account counter unavailable; using stable fallback ID.", err);
+        let hash = 0;
+        for (const ch of user.uid) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+        const fallbackNumber = 100000 + (hash % 900000);
+        try {
+          await setDoc(userRef,{accountNumber:fallbackNumber},{merge:true});
+        } catch(writeErr) {
+          console.warn("Could not store fallback account ID:", writeErr);
+        }
+        return fallbackNumber;
+      }
     }
     window.addEventListener("beforeunload", () => { if(currentUser && cloudReady) flushCloudSave(); });
     // Existing game save() remains local as a fallback and additionally queues a cloud save.
@@ -1999,8 +2022,12 @@ if (!configReady) {
         await flushCloudSave();
       } catch(err) {
         console.error(err);
-        gate.style.display = "grid";
-        errorBox.textContent = "Не удалось загрузить облачное сохранение: " + err.message;
+        // Authentication succeeded. Keep the user signed in even if Firestore rules
+        // prevent cloud loading; otherwise it looks like the login itself failed.
+        gate.style.display = "none";
+        cloudReady = false;
+        if(typeof toast==="function") toast("Вход выполнен, но Firestore запрещает доступ к данным пользователя. Нужно проверить правила Firestore: users/{uid}. "+err.message);
+        else console.warn("Вход выполнен, но облачное сохранение недоступно:",err);
       }
     });
   } catch(err) {
