@@ -307,7 +307,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 <section id="market" class="pane"><div class="section-title"><h2>Новые NFT в маркете</h2><span class="muted">Базовые цены по MRKT floor · V11.2.1 · динамические цены · комиссия 2%</span></div><div class="market-stats"><div class="market-stat"><span>Лотов в продаже</span><b id="marketLots">—</b></div><div class="market-stat"><span>Средняя цена</span><b id="marketAverage">—</b></div><div class="market-stat"><span>Рыночный индекс</span><b id="marketIndex">100.0</b></div><div class="market-stat"><span>Сделок за сессию</span><b id="sessionVolume">0</b></div></div><div class="formrow"><input id="search" placeholder="Найти NFT…"><select id="sort"><option value="new">Новые сначала</option><option value="low">Дешевле</option><option value="high">Дороже</option></select><button class="primary" onclick="openNftFilters()">⚙ Фильтры NFT</button></div><div id="marketGrid" class="grid" style="margin-top:13px"></div></section>
 <section id="inventory" class="pane hidden"><div class="section-title"><h2>Мои NFT</h2><span class="muted">Не выставляются в общий маркет</span></div><div class="notice">Твои NFT не попадают в общий маркет. Выставляй каждый NFT по своей цене — коллекционеры будут присылать личные предложения, которые можно принять, отклонить или обсудить.</div><div id="inventoryGrid" class="grid"></div><div class="section-title"><h2>Входящие предложения</h2><span class="muted">Боты пишут только после выставления NFT на продажу</span></div><div id="offersBox" class="box"></div></section>
 <section id="auctions" class="pane hidden"><div class="section-title"><h2>Аукционы</h2><button class="primary" id="createAuction">＋ Выставить NFT</button></div><div class="notice">Боты автоматически участвуют в торгах. Перебитая ставка возвращается участнику. Если ставка сделана за последние 15 секунд, таймер продлевается на 15 секунд.</div><div id="auctionGrid" class="grid"></div></section>
-<section id="profile" class="pane hidden"><div class="box"><div class="profile"><div class="avatar" id="avatar">👤</div><div><h2 id="profileName">TON Collector</h2><div class="muted" id="profileTag">@collector</div><div class="hint" id="profileAccountId" style="margin-top:3px;color:#ffdc72;font-weight:800">Ай-ди: #—</div><button id="editProfile">Изменить профиль</button><button id="deleteMyAccount" class="danger" style="margin-top:8px">Удалить аккаунт</button></div></div><div class="statgrid"><div class="stat"><span class="hint">NFT</span><b id="statNft">0</b></div><div class="stat"><span class="hint">Сделки</span><b id="statDeals">0</b></div><div class="stat"><span class="hint">Рейтинг</span><b id="statRating">100</b></div></div></div><div class="section-title"><h2>Коллекционеры</h2></div><div id="leaderboard" class="box"></div></section>
+<section id="profile" class="pane hidden"><div class="box"><div class="profile"><div class="avatar" id="avatar">👤</div><div><h2 id="profileName">TON Collector</h2><div class="muted" id="profileTag">@collector</div><div class="hint" id="profileAccountId" style="margin-top:3px;color:#ffdc72;font-weight:800">Ай-ди: #—</div><button id="editProfile">Изменить профиль</button><button id="deleteMyAccount" class="danger" style="margin-top:8px">Удалить аккаунт</button></div></div><div class="statgrid"><div class="stat"><span class="hint">NFT</span><b id="statNft">0</b></div><div class="stat"><span class="hint">Сделки</span><b id="statDeals">0</b></div><div class="stat"><span class="hint">Рейтинг</span><b id="statRating">100</b></div></div></div><div class="section-title"><h2>🏆 Таблица лидеров</h2><span class="badge">Только реальные аккаунты</span></div><div class="notice">В рейтинге отображаются только игроки, которые зарегистрировались и вошли в игру. Боты в таблицу не добавляются.</div><div id="leaderboard" class="box" aria-live="polite"><div class="empty">Загружаем реальных игроков...</div></div></section>
 <section id="activity" class="pane hidden"><div class="section-title"><h2>История событий</h2></div><div id="history" class="box log"></div></section>
 <section id="minigames" class="pane hidden"><div class="section-title"><h2>💣 Мины</h2><span class="badge">Версия 1 · риск и лимиты</span></div><div class="notice">Максимальная ставка в «Минах» — 20% от текущего баланса игрока. Ограничения на сумму выигрыша в мини-игре нет.</div><div id="minesGameRoot"></div></section>
 <section id="admin" class="pane hidden"><div class="section-title"><h2>🛠 Панель администратора V11.2.1.1</h2><span class="badge">Локальный режим</span></div><div class="notice">Админ-панель управляет сохранением текущего аккаунта. Доступ включается после входа с кодом администратора.</div><div id="adminContent" class="box"><div class="empty">Введи пароль администратора.</div></div></section>
@@ -463,7 +463,63 @@ function renderAuctions(){
 let active=s.auctions.filter(a=>!a.settled&&Date.now()<a.end);
 $("auctionGrid").innerHTML=active.length?active.map(a=>`<article class="nft-card auction"><div class="nft-face"><div class="nft-art">${nftVisual(a.nft)}</div><span class="nft-minted">Minted</span></div><div class="nft-details"><div class="nft-meta"><span class="pill">LIVE · АВТОСТАВКИ</span><span class="hint">${a.nft.rarity||"NFT"}</span></div><h3>${a.nft.name}</h3><div class="nft-serial">${a.nft.serial}</div><div class="nft-price">◆ ${fmt(a.current)} TON</div><div class="hint" style="margin-top:9px">Продавец: ${a.seller} · Лидер: ${a.leaderName||"Нет ставок"}</div><p class="timer" data-timer="${a.id}">${timeLeft(a.end-Date.now())}</p><div class="formrow"><input id="bid_${a.id}" type="number" min="${fmt(a.current+a.step)}" step=".1" placeholder="Мин. ${fmt(a.current+a.step)}"><button class="gold" onclick="bid('${a.id}')">Сделать ставку</button></div></div></article>`).join(""):`<div class="empty">Активных аукционов нет. Выставь один из своих NFT.</div>`
 }
-function renderProfile(){$("profileName").textContent=s.profile.name;$("profileTag").textContent="@"+s.profile.tag+" · Коллекционер TON";const accountId=$("profileAccountId");if(accountId)accountId.textContent="Ай-ди: #"+(s.profile.accountNumber||"—");$("avatar").textContent=s.profile.avatar;$("statNft").textContent=s.owned.length;$("statDeals").textContent=s.deals;$("statRating").textContent=s.rating;$("leaderboard").innerHTML=[{name:s.profile.name,score:s.owned.length*100+s.deals*20,tag:"Вы"},...s.bots.map(b=>({name:b.name,score:Math.floor(b.budget*2),tag:"Бот"}))].sort((a,b)=>b.score-a.score).map((x,i)=>`<div class="row"><b>#${i+1} ${x.name}</b><span class="muted">${x.tag} · ${x.score} очков</span></div>`).join("")}
+let leaderboardPlayers = [];
+let leaderboardStatus = "loading";
+let leaderboardError = "";
+let leaderboardUid = "";
+
+function escapeLeaderboardText(value) {
+ return String(value ?? "").replace(/[&<>"']/g, ch => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[ch]));
+}
+function renderLeaderboard() {
+ const root = $("leaderboard");
+ if (!root) return;
+ if (leaderboardStatus === "loading") {
+  root.innerHTML = '<div class="empty">⏳ Загружаем таблицу реальных игроков…</div>';
+  return;
+ }
+ if (leaderboardStatus === "error") {
+  root.innerHTML = '<div class="empty">Не удалось загрузить таблицу. Проверь правила доступа Firestore для коллекции leaderboard — инструкция приложена к файлу.</div>';
+  return;
+ }
+ const rows = [...leaderboardPlayers]
+  .sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0))
+  .slice(0,100);
+ if (!rows.length) {
+  root.innerHTML = '<div class="empty">Пока нет игроков в рейтинге. После регистрации первый участник появится здесь.</div>';
+  return;
+ }
+ root.innerHTML = '<div class="lb-list">' + rows.map((player,index) => {
+  const name = escapeLeaderboardText(player.name || "Коллекционер");
+  const rawTag = String(player.tag || "").replace(/^@+/, "").trim();
+  const tag = rawTag ? "@" + escapeLeaderboardText(rawTag) : "Участник";
+  const avatar = escapeLeaderboardText(player.avatar || "👤");
+  const score = Math.max(0, Math.round(Number(player.score) || 0));
+  const nftCount = Math.max(0, Math.round(Number(player.nftCount) || 0));
+  const deals = Math.max(0, Math.round(Number(player.deals) || 0));
+  const isMe = player.id === leaderboardUid;
+  const medal = index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : "#" + (index + 1);
+  return `<div class="lb-player${isMe ? " is-me" : ""}">
+   <span class="lb-place">${medal}</span>
+   <span class="lb-avatar">${avatar}</span>
+   <span class="lb-identity"><b>${name}${isMe ? ' <em>Это ты</em>' : ''}</b><small>${tag} · ${nftCount} NFT · ${deals} сделок</small></span>
+   <strong class="lb-score">${score.toLocaleString("ru-RU")} <small>очков</small></strong>
+  </div>`;
+ }).join("") + '</div><div class="lb-footnote">Показаны аккаунты игроков, зарегистрированные в TON GIFTS. Обновление рейтинга происходит автоматически.</div>';
+}
+function renderProfile() {
+ $("profileName").textContent=s.profile.name;
+ $("profileTag").textContent="@"+s.profile.tag+" · Коллекционер TON";
+ const accountId=$("profileAccountId");
+ if(accountId)accountId.textContent="Ай-ди: #"+(s.profile.accountNumber||"—");
+ $("avatar").textContent=s.profile.avatar;
+ $("statNft").textContent=s.owned.length;
+ $("statDeals").textContent=s.deals;
+ $("statRating").textContent=s.rating;
+ renderLeaderboard();
+}
 
 function updateMarketStats(){
  const prices=s.market.map(n=>+n.ask||0).filter(v=>v>0);
@@ -1821,6 +1877,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 #firebaseGate .gate-error{color:#ff9baa;min-height:22px;font-size:13px}
 #firebaseGate .gate-note{font-size:12px;color:#b5a98b}
 #firebaseAccount{display:flex;align-items:center;gap:8px;font-size:12px;color:#ffdc72}
+.lb-list{display:flex;flex-direction:column;gap:8px}
+.lb-player{display:grid;grid-template-columns:46px 42px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 12px;border:1px solid #514323;border-radius:13px;background:linear-gradient(120deg,#211e16,#12100c)}
+.lb-player.is-me{border-color:#d7ad3f;background:linear-gradient(120deg,#3b2d0d,#1c170c)}
+.lb-place{font-size:16px;font-weight:900;color:#ffdc72;text-align:center}
+.lb-avatar{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#3a2e14;font-size:22px}
+.lb-identity{display:flex;flex-direction:column;min-width:0;gap:3px}
+.lb-identity b{overflow-wrap:anywhere;color:#fff1c4}
+.lb-identity small{font-size:11px;color:#b5a98b;overflow-wrap:anywhere}
+.lb-identity em{font-size:10px;font-style:normal;color:#241a06;background:#ffdc72;border-radius:6px;padding:2px 5px;white-space:nowrap}
+.lb-score{font-size:15px;color:#ffdc72;white-space:nowrap;text-align:right}
+.lb-score small{font-size:10px;color:#b5a98b;font-weight:600}
+.lb-footnote{padding:11px 3px 0;color:#988a68;font-size:11px}
+@media(max-width:430px){.lb-player{grid-template-columns:34px 36px minmax(0,1fr);gap:7px;padding:9px}.lb-avatar{width:34px;height:34px;font-size:19px}.lb-score{grid-column:3;justify-self:start;text-align:left;font-size:12px}.lb-identity small{font-size:10px}}
+
 </style>
 <div id="firebaseGate">
  <div class="gate-card">
@@ -1841,7 +1911,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, query, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 // Firebase web app configuration
 const firebaseConfig = {
@@ -1858,7 +1928,7 @@ const form = document.getElementById("firebaseAuthForm");
 const errorBox = document.getElementById("firebaseAuthError");
 const submit = document.getElementById("firebaseSubmit");
 const toggle = document.getElementById("firebaseToggle");
-let isRegister = false, cloudReady = false, cloudTimer = null, currentUser = null;
+let isRegister = false, cloudReady = false, cloudTimer = null, leaderboardTimer = null, leaderboardUnsubscribe = null, currentUser = null;
 const ADMIN_LOGIN_CODE = "158279036";
 const ADMIN_SESSION_KEY = "tonGiftsAdminAccess";
 const configReady = Object.values(firebaseConfig).every(v => v && !String(v).startsWith("PASTE_"));
@@ -1924,23 +1994,74 @@ if (!configReady) {
         await setDoc(doc(db,"users",currentUser.uid), { gameState:s, email:currentUser.email, updatedAt:serverTimestamp() }, {merge:true});
       } catch(err) { console.error("Cloud save failed",err); if(typeof toast==="function")toast("Не удалось сохранить в облако: "+err.message); }
     }
+    // Only authenticated Firebase accounts publish a public ranking card.
+    // Email and private game state are never copied to the leaderboard.
+    async function flushPublicLeaderboard() {
+      if (!currentUser || !cloudReady || typeof s === "undefined") return;
+      const profile = s.profile || {};
+      const nftCount = Math.max(0, Math.floor(Number(s.owned?.length) || 0));
+      const deals = Math.max(0, Math.floor(Number(s.deals) || 0));
+      const rating = Math.max(0, Math.floor(Number(s.rating) || 0));
+      const name = String(profile.name || "Коллекционер").trim().slice(0,32) || "Коллекционер";
+      const tag = String(profile.tag || "").replace(/^@+/, "").trim().slice(0,24);
+      const avatar = String(profile.avatar || "👤").slice(0,8);
+      const score = nftCount * 100 + deals * 20;
+      try {
+        await setDoc(doc(db,"leaderboard",currentUser.uid), {
+          name, tag, avatar, nftCount, deals, rating, score,
+          updatedAt: serverTimestamp()
+        }, {merge:true});
+      } catch(err) {
+        console.error("Leaderboard publish failed",err);
+        leaderboardStatus = "error";
+        leaderboardError = err.message || "Firestore permission denied";
+        if (typeof renderLeaderboard === "function") renderLeaderboard();
+      }
+    }
+    function watchPublicLeaderboard(user) {
+      if (leaderboardUnsubscribe) leaderboardUnsubscribe();
+      leaderboardUid = user.uid;
+      leaderboardStatus = "loading";
+      leaderboardPlayers = [];
+      if (typeof renderLeaderboard === "function") renderLeaderboard();
+      const rankingQuery = query(collection(db,"leaderboard"),orderBy("score","desc"),limit(100));
+      leaderboardUnsubscribe = onSnapshot(rankingQuery, snapshot => {
+        leaderboardPlayers = snapshot.docs.map(item => ({...item.data(),id:item.id}));
+        leaderboardStatus = "ready";
+        leaderboardError = "";
+        if (typeof renderLeaderboard === "function") renderLeaderboard();
+      }, err => {
+        console.error("Leaderboard read failed",err);
+        leaderboardStatus = "error";
+        leaderboardError = err.message || "Firestore permission denied";
+        if (typeof renderLeaderboard === "function") renderLeaderboard();
+      });
+    }
     window.addEventListener("beforeunload", () => { if(currentUser && cloudReady) flushCloudSave(); });
     // Existing game save() remains local as a fallback and additionally queues a cloud save.
     const originalSave = window.save;
     // The game declares save() as a top-level function, so wrap it through a global bridge below.
     window.__queueFirebaseSave = () => {
       if (!currentUser || !cloudReady) return;
-      clearTimeout(cloudTimer); cloudTimer = setTimeout(flushCloudSave, 700);
+      clearTimeout(cloudTimer);
+      cloudTimer = setTimeout(flushCloudSave, 700);
+      clearTimeout(leaderboardTimer);
+      leaderboardTimer = setTimeout(flushPublicLeaderboard, 900);
     };
     onAuthStateChanged(auth, async user => {
       currentUser = user; cloudReady = false;
       // Keep the admin button visible on refresh only for the authenticated admin session.
       window.setTonGiftsAdminAccess?.(!!user && sessionStorage.getItem(ADMIN_SESSION_KEY) === "1");
       if (!user) {
+        if (leaderboardUnsubscribe) { leaderboardUnsubscribe(); leaderboardUnsubscribe = null; }
+        leaderboardUid = "";
+        leaderboardPlayers = [];
+        leaderboardStatus = "loading";
         sessionStorage.removeItem(ADMIN_SESSION_KEY);
         window.setTonGiftsAdminAccess?.(false);
         gate.style.display = "grid";
         document.getElementById("firebaseCode").value = "";
+        if (typeof renderLeaderboard === "function") renderLeaderboard();
         return;
       }
       gate.style.display = "none"; showAccount(user);
@@ -1959,10 +2080,15 @@ if (!configReady) {
           s.deals=0; s.rating=100; s.sessionVolume=0;
           s.bots=JSON.parse(JSON.stringify(BASE.bots));
         }
+        s.profile ||= {name:"Коллекционер",tag:"collector",avatar:"👤"};
+        if (!s.profile.name || s.profile.name === "TON Collector") s.profile.name = "Коллекционер " + user.uid.slice(0,5).toUpperCase();
+        if (!s.profile.tag || s.profile.tag === "ton_collector") s.profile.tag = "collector_" + user.uid.slice(0,6);
         cloudReady = true;
+        watchPublicLeaderboard(user);
         if (typeof render === "function") render();
         if (typeof topbar === "function") topbar();
         await flushCloudSave();
+        await flushPublicLeaderboard();
       } catch(err) {
         console.error(err);
         gate.style.display = "grid";
