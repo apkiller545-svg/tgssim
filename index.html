@@ -302,7 +302,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 <header><div class="logo">TON <span>GIFTS</span> <small class="badge">ECONOMY REWORK · MINES</small></div><div class="header-notice">Симулятор TON GIFTS · экономика переработана</div><button id="settingsButton" class="settings-button" type="button" aria-label="Настройки" title="Настройки" onclick="openSettings()">⚙</button><div class="wallet">Баланс: <b id="balance">0 TON</b> </div></header>
 <main>
 <section class="hero"><div><span class="badge">NFT MARKET · TON ONLY</span><h1>Твой NFT-маркет в золотом стиле</h1><p>Открывай коллекции, собирай редкие подарки и управляй своими сделками.</p></div><div><b id="ownedCount">0 NFT</b><div class="hint">в твоём инвентаре</div><div class="hint" id="dropCountdown">Следующий дроп: 01:00</div></div></section>
-<div class="tabs"><button class="tab" data-tab="newyear">🎄 Новый год</button><button class="tab active" data-tab="market">🛒 Маркет</button><button class="tab" data-tab="inventory">🎁 Инвентарь <span id="offerBadge"></span></button><button class="tab" data-tab="auctions">🔨 Аукционы</button><button class="tab" data-tab="profile">👤 Профиль</button><button class="tab" data-tab="activity">📜 История</button><button class="tab" data-tab="minigames">🎮 Мини-игры</button><button class="tab" data-tab="admin" onclick="openAdminGate()" style="display:none">🛠 Админ панель</button></div>
+<div class="tabs"><button class="tab" data-tab="newyear">🎄 Новый год</button><button class="tab active" data-tab="market">🛒 Маркет</button><button class="tab" data-tab="inventory">🎁 Инвентарь <span id="offerBadge"></span></button><button class="tab" data-tab="auctions">🔨 Аукционы</button><button class="tab" data-tab="profile">👤 Профиль</button><button class="tab" data-tab="activity">📜 История</button><button class="tab" data-tab="minigames">🎮 Мини-игры</button><button id="adminTab" class="tab" data-tab="admin" onclick="openAdminGate()" style="display:none">🛠 Админ панель</button></div>
 <section id="newyear" class="pane hidden"><div class="ny-hero"><div class="ny-kicker">✦ SEASONAL EVENT · 2027 ✦</div><h2>🎄 Новый год в TON GIFTS</h2><p>Праздничный сезон начался! Забирай ежедневный сюрприз, выполняй добрые игровые задания и собирай зимнюю коллекцию.</p><div class="ny-countdown"><span>ДО НОВОГО 2027 ГОДА</span><b id="nyCountdown">Загружаем таймер…</b></div></div><div class="ny-grid"><article class="ny-card"><div class="ny-icon">🎁</div><h3>Ежедневный подарок</h3><p>Каждый новый день — небольшой бонус в виртуальном балансе.</p><button class="primary" id="nyDaily">Забрать подарок · +15 TON</button><small id="nyDailyStatus">Подарок доступен сегодня</small></article><article class="ny-card"><div class="ny-icon">❄️</div><h3>Зимняя атмосфера</h3><p>Включи или отключи падающий снег на странице.</p><button id="nySnowToggle">❄️ Выключить снег</button><small>Эффект можно менять в любой момент</small></article></div><div class="section-title"><h2>✨ Новогодние задания</h2><span class="muted">Награды — виртуальные TON</span></div><div class="ny-quests" id="nyQuests"></div><div class="section-title"><h2>🎅 Зимняя коллекция</h2><span class="muted">Праздничная витрина</span></div><div class="ny-collection"><div>🎄<b>Ёлочная звезда</b><span>Зимний символ · Лимитированная серия</span></div><div>🧤<b>Тёплые варежки</b><span>Уютная серия · Зимний сезон</span></div><div>⛄<b>Снежный друг</b><span>Праздничный персонаж · 2027</span></div><div>🔔<b>Золотой колокольчик</b><span>Коллекционный символ · Новый год</span></div></div><div class="notice">Все награды, TON и предметы в этом обновлении являются частью локального симулятора. Реальных платежей и блокчейн-операций нет.</div></section>
 <section id="market" class="pane"><div class="section-title"><h2>Новые NFT в маркете</h2><span class="muted">Базовые цены по MRKT floor · V11.2.1 · динамические цены · комиссия 2%</span></div><div class="market-stats"><div class="market-stat"><span>Лотов в продаже</span><b id="marketLots">—</b></div><div class="market-stat"><span>Средняя цена</span><b id="marketAverage">—</b></div><div class="market-stat"><span>Рыночный индекс</span><b id="marketIndex">100.0</b></div><div class="market-stat"><span>Сделок за сессию</span><b id="sessionVolume">0</b></div></div><div class="formrow"><input id="search" placeholder="Найти NFT…"><select id="sort"><option value="new">Новые сначала</option><option value="low">Дешевле</option><option value="high">Дороже</option></select><button class="primary" onclick="openNftFilters()">⚙ Фильтры NFT</button></div><div id="marketGrid" class="grid" style="margin-top:13px"></div></section>
 <section id="inventory" class="pane hidden"><div class="section-title"><h2>Мои NFT</h2><span class="muted">Не выставляются в общий маркет</span></div><div class="notice">Твои NFT не попадают в общий маркет. Выставляй каждый NFT по своей цене — коллекционеры будут присылать личные предложения, которые можно принять, отклонить или обсудить.</div><div id="inventoryGrid" class="grid"></div><div class="section-title"><h2>Входящие предложения</h2><span class="muted">Боты пишут только после выставления NFT на продажу</span></div><div id="offersBox" class="box"></div></section>
@@ -310,7 +310,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 <section id="profile" class="pane hidden"><div class="box"><div class="profile"><div class="avatar" id="avatar">👤</div><div><h2 id="profileName">TON Collector</h2><div class="muted" id="profileTag">@collector</div><div class="hint" id="profileAccountId" style="margin-top:3px;color:#ffdc72;font-weight:800">Ай-ди: #—</div><button id="editProfile">Изменить профиль</button><button id="deleteMyAccount" class="danger" style="margin-top:8px">Удалить аккаунт</button></div></div><div class="statgrid"><div class="stat"><span class="hint">NFT</span><b id="statNft">0</b></div><div class="stat"><span class="hint">Сделки</span><b id="statDeals">0</b></div><div class="stat"><span class="hint">Рейтинг</span><b id="statRating">100</b></div></div></div><div class="section-title"><h2>Коллекционеры</h2></div><div id="leaderboard" class="box"></div></section>
 <section id="activity" class="pane hidden"><div class="section-title"><h2>История событий</h2></div><div id="history" class="box log"></div></section>
 <section id="minigames" class="pane hidden"><div class="section-title"><h2>💣 Мины</h2><span class="badge">Версия 1 · риск и лимиты</span></div><div class="notice">Максимальная ставка в «Минах» — 20% от текущего баланса игрока. Ограничения на сумму выигрыша в мини-игре нет.</div><div id="minesGameRoot"></div></section>
-<section id="admin" class="pane hidden"><div class="section-title"><h2>🛠 Панель администратора V11.2.1.1</h2><span class="badge">Локальный режим</span></div><div class="notice">Админ-панель управляет только локальным сохранением этой игры. Пароль такой же, как для пополнения TON.</div><div id="adminContent" class="box"><div class="empty">Введи пароль администратора.</div></div></section>
+<section id="admin" class="pane hidden"><div class="section-title"><h2>🛠 Панель администратора V11.2.1.1</h2><span class="badge">Локальный режим</span></div><div class="notice">Админ-панель управляет сохранением текущего аккаунта. Доступ включается после входа с кодом администратора.</div><div id="adminContent" class="box"><div class="empty">Введи пароль администратора.</div></div></section>
 </main><footer>V11.2.2 NEW YEAR · Рыночная экономическая симуляция. TON, сделки, ставки и NFT виртуальные; подключения к Telegram и блокчейну нет.</footer>
 <div id="modalRoot"></div><div id="toastRoot"></div><button id="cartFab" class="cart-fab" onclick="openCart()">🛒 Корзина <span id="cartCount" class="cart-count">0</span></button>
 <script>
@@ -803,18 +803,27 @@ function generateOffer(){
 }
 
 let adminUnlocked=false;
+window.setTonGiftsAdminAccess = function(allowed){
+ const enabled=!!allowed;
+ window.__tonGiftsIsOwner=enabled;
+ const tab=$("adminTab")||document.querySelector('.tab[data-tab="admin"]');
+ if(tab)tab.style.display=enabled?"inline-flex":"none";
+ if(!enabled){
+  adminUnlocked=false;
+  if($("admin")&&!$("admin").classList.contains("hidden")){
+   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab==="market"));
+   document.querySelectorAll(".pane").forEach(x=>x.classList.toggle("hidden",x.id!=="market"));
+   updateCartUI();
+  }
+ }
+};
 function openAdminGate(){
- if(!window.__tonGiftsIsOwner){toast("Доступ только владельцу");return;}
+ if(!window.__tonGiftsIsOwner){toast("Доступ администратора недоступен");return;}
  adminUnlocked=true;
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab==="admin"));
  document.querySelectorAll(".pane").forEach(x=>x.classList.toggle("hidden",x.id!=="admin"));
  updateCartUI();
- if(adminUnlocked){renderAdmin();return;}
- modal(`<h2>🛠 Доступ администратора</h2><p class="muted">Введи пароль администратора.</p><div class="formrow"><input id="adminPassword" type="password" inputmode="numeric" autocomplete="off" placeholder="Пароль" onkeydown="if(event.key==='Enter')verifyAdmin()"><button class="primary" onclick="verifyAdmin()">Войти</button></div>`);
-}
-function verifyAdmin(){
- if($("adminPassword").value!=="1645")return toast("Неверный пароль");
- adminUnlocked=true;closeModal();renderAdmin();toast("Админ-панель открыта");
+ renderAdmin();
 }
 function adminNFTOptions(){return s.owned.map(n=>`<option value="owned:${n.id}">Инвентарь · ${n.name} ${n.serial}</option>`).join("")+s.market.map(n=>`<option value="market:${n.id}">Маркет · ${n.name} ${n.serial}</option>`).join("");}
 function adminRenderStats(){
@@ -1850,6 +1859,8 @@ const errorBox = document.getElementById("firebaseAuthError");
 const submit = document.getElementById("firebaseSubmit");
 const toggle = document.getElementById("firebaseToggle");
 let isRegister = false, cloudReady = false, cloudTimer = null, currentUser = null;
+const ADMIN_LOGIN_CODE = "158279036";
+const ADMIN_SESSION_KEY = "tonGiftsAdminAccess";
 const configReady = Object.values(firebaseConfig).every(v => v && !String(v).startsWith("PASTE_"));
 if (!configReady) {
   errorBox.textContent = "Сначала вставь Firebase config в код сайта. После этого включи Email/Password и Firestore.";
@@ -1870,10 +1881,18 @@ if (!configReady) {
       const code = document.getElementById("firebaseCode").value;
       if (!/^\d{6,32}$/.test(code)) { errorBox.textContent = "Код должен содержать минимум 6 цифр."; return; }
       submit.disabled = true; submit.textContent = "Подождите…";
+      // The administrator flag is granted only after Firebase accepts the account credentials.
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      window.setTonGiftsAdminAccess?.(false);
       try {
         if (isRegister) await createUserWithEmailAndPassword(auth, email, code);
         else await signInWithEmailAndPassword(auth, email, code);
+        if (code === ADMIN_LOGIN_CODE) sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+        else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        window.setTonGiftsAdminAccess?.(!!auth.currentUser && code === ADMIN_LOGIN_CODE);
       } catch (err) {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        window.setTonGiftsAdminAccess?.(false);
         const messages = {
           "auth/email-already-in-use":"Этот email уже зарегистрирован. Войди в аккаунт.",
           "auth/invalid-email":"Проверь email.",
@@ -1894,6 +1913,8 @@ if (!configReady) {
       }
       box.innerHTML = `<span>${user.email}</span><button type="button" id="firebaseLogout">Выйти</button>`;
       box.querySelector("#firebaseLogout").addEventListener("click", async () => {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        window.setTonGiftsAdminAccess?.(false);
         await flushCloudSave(); await signOut(auth);
       });
     }
@@ -1913,7 +1934,11 @@ if (!configReady) {
     };
     onAuthStateChanged(auth, async user => {
       currentUser = user; cloudReady = false;
+      // Keep the admin button visible on refresh only for the authenticated admin session.
+      window.setTonGiftsAdminAccess?.(!!user && sessionStorage.getItem(ADMIN_SESSION_KEY) === "1");
       if (!user) {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        window.setTonGiftsAdminAccess?.(false);
         gate.style.display = "grid";
         document.getElementById("firebaseCode").value = "";
         return;
