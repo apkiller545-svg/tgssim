@@ -571,7 +571,7 @@ function renderLeaderboard() {
   return;
  }
  const rows = [...leaderboardPlayers]
-  .sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0))
+  .sort((a,b)=>(Number(b.balance)||0)-(Number(a.balance)||0))
   .slice(0,100);
  if (!rows.length) {
   root.innerHTML = '<div class="empty">Пока нет игроков в рейтинге. После регистрации первый участник появится здесь.</div>';
@@ -582,7 +582,7 @@ function renderLeaderboard() {
   const rawTag = String(player.tag || "").replace(/^@+/, "").trim();
   const tag = rawTag ? "@" + escapeLeaderboardText(rawTag) : "Участник";
   const avatar = escapeLeaderboardText(player.avatar || "👤");
-  const score = Math.max(0, Math.round(Number(player.score) || 0));
+  const balance = Math.max(0, Number(player.balance) || 0);
   const nftCount = Math.max(0, Math.round(Number(player.nftCount) || 0));
   const deals = Math.max(0, Math.round(Number(player.deals) || 0));
   const isMe = player.id === leaderboardUid;
@@ -591,7 +591,7 @@ function renderLeaderboard() {
    <span class="lb-place">${medal}</span>
    <span class="lb-avatar">${avatar}</span>
    <span class="lb-identity"><b>${name}${isMe ? ' <em>Это ты</em>' : ''}</b><small>${tag} · ${nftCount} NFT · ${deals} сделок</small></span>
-   <strong class="lb-score">${score.toLocaleString("ru-RU")} <small>очков</small></strong>
+   <strong class="lb-score">${fmt(balance)} <small>TON</small></strong>
   </div>`;
  }).join("") + '</div><div class="lb-footnote">Показаны аккаунты игроков, зарегистрированные в TON GIFTS. Обновление рейтинга происходит автоматически.</div>';
 }
@@ -2098,13 +2098,13 @@ if (!configReady) {
       const nftCount = Math.max(0, Math.floor(Number(s.owned?.length) || 0));
       const deals = Math.max(0, Math.floor(Number(s.deals) || 0));
       const rating = Math.max(0, Math.floor(Number(s.rating) || 0));
+      const balance = Math.max(0, Math.round((Number(s.balance) || 0) * 100) / 100);
       const name = String(profile.name || "Коллекционер").trim().slice(0,32) || "Коллекционер";
       const tag = String(profile.tag || "").replace(/^@+/, "").trim().slice(0,24);
       const avatar = String(profile.avatar || "👤").slice(0,8);
-      const score = nftCount * 100 + deals * 20;
       try {
         await setDoc(doc(db,"leaderboard",currentUser.uid), {
-          name, tag, avatar, nftCount, deals, rating, score,
+          name, tag, avatar, nftCount, deals, rating, balance,
           updatedAt: serverTimestamp()
         }, {merge:true});
       } catch(err) {
@@ -2120,7 +2120,7 @@ if (!configReady) {
       leaderboardStatus = "loading";
       leaderboardPlayers = [];
       if (typeof renderLeaderboard === "function") renderLeaderboard();
-      const rankingQuery = query(collection(db,"leaderboard"),orderBy("score","desc"),limit(100));
+      const rankingQuery = query(collection(db,"leaderboard"),orderBy("balance","desc"),limit(100));
       leaderboardUnsubscribe = onSnapshot(rankingQuery, snapshot => {
         leaderboardPlayers = snapshot.docs.map(item => ({...item.data(),id:item.id}));
         leaderboardStatus = "ready";
